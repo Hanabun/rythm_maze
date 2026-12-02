@@ -22,7 +22,11 @@
     <div class="sp"></div>
     <button id="optBtn">옵션 (Esc)</button>
   </div>
-  <div id="stage"><canvas id="cv"></canvas><div class="toast" id="toast"></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div class="toast" id="toast"></div>
+    <!-- 튜토리얼: 따라 하기 안내판(RM.ui.guide) · 현재 목표 -->
+    <div class="guide" id="tutGuide" hidden></div>
+    <div class="tut-goal" id="tutGoal" hidden></div>
+  </div>
   <div id="legend"></div>
 </div>
 <div class="flash" id="flash"></div>
@@ -64,7 +68,24 @@
         <li>시작하면 3초 카운트다운 뒤 첫 입력 시간이 시작돼요.</li>
       </ul>
     </details>
-    <div class="row"><button id="mBack">뒤로</button><button class="main" id="mGo" disabled>모드를 골라 주세요</button></div>
+    <div class="row"><button id="mBack">뒤로</button><button id="mTut">튜토리얼</button><button class="main" id="mGo" disabled>모드를 골라 주세요</button></div>
+  </div>
+</div>
+
+<div class="ov" id="tutAskOv" hidden>
+  <div class="card center">
+    <h2>처음 오셨나요?</h2>
+    <p>짧은 튜토리얼로 이동 · 전투 · 탈출 방법을 직접 해 볼 수 있어요.</p>
+    <div class="row center"><button id="askSkip">건너뛰기</button><button class="main" id="askGo">튜토리얼 보기</button></div>
+  </div>
+</div>
+
+<div class="ov" id="tutOv" hidden>
+  <div class="card">
+    <p class="tstep" id="tutStep"></p>
+    <h2 id="tutTitle"></h2>
+    <div id="tutBody"></div>
+    <div class="row mid"><span class="lbl" id="tutPage"></span><span class="sp"></span><button id="tutPrev">← 이전</button><button class="main" id="tutNext">다음 →</button></div>
   </div>
 </div>
 
@@ -85,6 +106,7 @@
       <h3>히든 옵션</h3>
       <label class="tg"><input type="checkbox" id="optRev"> 행동/입력 반전</label>
       <p class="lbl">내가 입력하는 동안 적이 행동하고, 내가 행동하는 동안 적이 커맨드를 입력해요.</p>
+      <p class="lbl beat-c" id="revLock" hidden>게임 중에는 바꿀 수 없어요. 타이틀 화면의 옵션에서 바꿔 주세요.</p>
     </div>
     <div class="row"><button id="resetKeys">기본 키로 되돌리기</button><button id="toTitle">타이틀로</button><button class="main" id="closeOpt">닫기</button></div>
   </div>

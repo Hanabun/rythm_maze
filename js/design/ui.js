@@ -11,6 +11,7 @@
    toast(el, text, ms)              짧은 알림. el 에 class="toast"
    tip({title, text, warn})         튜토리얼 말풍선(.tip) 요소 만들기 — 비피 얼굴 포함
    bounce(el)                       .hero 그림을 박자에 한 번 튀기기
+   guide(el, {cells, ring, text, tone}) 튜토리얼 따라 하기 안내판(.guide) — 박자 칸·줄어드는 원·문구
    ===================================================================== */
 (function(){
   const HEART = '<path d="M8 14 C3 10.5 1 8 1 5.5 C1 3.5 2.6 2 4.5 2 C6 2 7.2 2.9 8 4.1 C8.8 2.9 10 2 11.5 2 C13.4 2 15 3.5 15 5.5 C15 8 13 10.5 8 14 Z" stroke-width="1.6" stroke-linejoin="round"/>';
@@ -78,5 +79,29 @@
 
   function bounce(el){ el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); }
 
-  RM.ui = { hearts, beatDots, setBeat, commandSlots, keyCap, flash, toast, tip, bounce };
+  // 따라 하기 안내판. 매 프레임 불러도 되게 처음 한 번만 만들고 이후엔 글자·클래스만 바꿈
+  // o = { cells:[{top, label, state}], ring:{index, k} | null, text, tone }
+  //   state: idle | next | now | ok | miss | run | done
+  //   ring.k: 0(박자 순간)~1(한 박자 전) — 원이 줄어들어 칸에 닿는 순간이 누를 때
+  //   tone: '' | good | bad | beat(크게)
+  function guide(el, o){
+    const n = o.cells.length;
+    if(el.dataset.n != n){
+      el.innerHTML = '<div class="gcells">' + '<div class="gcell"><small></small><b></b><i class="gring"></i></div>'.repeat(n) + '</div><p class="gmsg"></p>';
+      el.dataset.n = n;
+    }
+    [...el.querySelectorAll('.gcell')].forEach((d, i) => {
+      const c = o.cells[i];
+      d.className = 'gcell ' + (c.state || 'idle');
+      d.querySelector('small').textContent = c.top || '';
+      d.querySelector('b').textContent = c.label || '';
+      const r = d.querySelector('.gring'), on = o.ring && o.ring.index === i;
+      r.style.setProperty('--o', on ? .35 + .65*(1 - o.ring.k) : 0);
+      r.style.setProperty('--s', on ? 1 + o.ring.k*.9 : 1);
+    });
+    const m = el.querySelector('.gmsg');
+    m.textContent = o.text || ''; m.className = 'gmsg' + (o.tone ? ' ' + o.tone : '');
+  }
+
+  RM.ui = { hearts, beatDots, setBeat, commandSlots, keyCap, flash, toast, tip, bounce, guide };
 })();

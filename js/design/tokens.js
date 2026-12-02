@@ -34,7 +34,7 @@ RM.CSS_VARS = Object.freeze({
   '--bg': 'bg', '--panel': 'panel', '--panel2': 'panel2', '--deep': 'deep', '--chip': 'chip',
   '--line': 'line', '--line2': 'line2', '--stroke': 'stroke',
   '--ink': 'ink', '--soft': 'soft', '--muted': 'muted',
-  '--in': 'in', '--in-dark': 'inDark', '--out': 'out', '--out-dark': 'outDark', '--exit': 'exit', '--beat': 'beat',
+  '--in': 'in', '--in-dark': 'inDark', '--out': 'out', '--out-dark': 'outDark', '--exit': 'exit', '--beat': 'beat', '--beat-bg': 'beatBg',
   '--wall': 'wall', '--wall-top': 'wallTop', '--wall-side': 'wallSide', '--floor': 'floor', '--floor-alt': 'floorAlt'
 });
 

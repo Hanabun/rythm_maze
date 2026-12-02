@@ -44,4 +44,12 @@ html,body{height:100%;overflow:hidden;user-select:none}
 .hopt{margin-top:12px;padding:12px 14px;border:1px solid var(--beat);border-radius:10px;background:#2a230b}
 .hopt h3{margin:0;color:var(--beat);font-family:var(--font-display);font-weight:400;font-size:18px}
 
+/* ---------- 튜토리얼 ---------- */
+.card.center,.row.center{text-align:center;justify-content:center}
+.row.mid{align-items:center}
+.tstep{color:var(--beat);font-weight:700;font-size:13px;margin:0 0 2px}
+#stage .guide{position:absolute;left:0;right:0;top:34px;z-index:4}
+.tut-goal{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:92%;padding:8px 18px;border-radius:20px;background:#000c;border:1px solid var(--beat);color:var(--beat);font-weight:700;text-align:center;pointer-events:none;z-index:4}
+.tut-goal[hidden],#stage .guide[hidden]{display:none}
+
 @media(max-width:600px){.title{display:none}#hud{gap:10px}.slots div{width:34px;height:34px}}

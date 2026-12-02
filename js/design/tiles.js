@@ -14,6 +14,7 @@
                                    beats: 경과 박자 수(소수, 이퀄라이저 출렁임)
    pathDot(ctx, cx, cy, T, n)      입력 중 예상 경로 점 + 순서 번호
    attackHint(ctx, px, py, T)      입력 중 공격 예정 칸
+   target(ctx, px, py, T, p)       튜토리얼 목표 칸 (노란 점선 + '목표') — p: 0~1 박자 진행도
    ===================================================================== */
 (function(){
   const C = RM.color;
@@ -74,6 +75,19 @@
   function attackHint(ctx, px, py, T){
     ctx.fillStyle = 'rgba(255,210,63,.22)'; ctx.fillRect(px, py, T, T);
   }
+  // 튜토리얼 목표 칸 — 노란 점선 + '목표'. p: 0~1 박자 진행도(박자 순간 가장 밝음)
+  function target(ctx, px, py, T, p = 1){
+    ctx.save();
+    ctx.fillStyle = C.beatBg; ctx.fillRect(px, py, T, T);
+    ctx.fillStyle = `rgba(255,210,63,${.12 + (1 - p)*.25})`; ctx.fillRect(px, py, T, T);
+    const ins = Math.max(3, T*.08);
+    ctx.setLineDash([Math.max(3, T*.12), Math.max(2, T*.08)]);
+    ctx.strokeStyle = C.beat; ctx.lineWidth = 3; ctx.strokeRect(px + ins, py + ins, T - ins*2, T - ins*2);
+    ctx.setLineDash([]);
+    ctx.fillStyle = C.beat; ctx.font = `400 ${T*.3}px ${RM.font.display}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('목표', px + T/2, py + T/2 + 1);
+    ctx.restore();
+  }
 
-  RM.tiles = { board, floor, wall, maze, beat, warn, exit, pathDot, attackHint };
+  RM.tiles = { board, floor, wall, maze, beat, warn, exit, pathDot, attackHint, target };
 })();
