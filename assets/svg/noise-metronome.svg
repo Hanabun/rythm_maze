@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="적 째깍이: 진자가 달린 코랄색 삼각 메트로놈">
+  <ellipse cx="50" cy="92" rx="32" ry="5" fill="#000" opacity="0.3"/>
+  <path d="M50 10 L86 88 H14 Z" fill="#FF6B4A" stroke="#1B1530" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M22 78 H78 L82 86 H18 Z" fill="#E0482E"/>
+  <path d="M34 60 L44 64 M66 60 L56 64" stroke="#1B1530" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="40" cy="70" r="4.5" fill="#1B1530"/>
+  <circle cx="60" cy="70" r="4.5" fill="#1B1530"/>
+  <path d="M50 80 L40 22" stroke="#1B1530" stroke-width="4" stroke-linecap="round"/>
+  <rect x="35" y="30" width="12" height="9" rx="2" fill="#FFD23F" stroke="#1B1530" stroke-width="3" transform="rotate(-10 41 34)"/>
+</svg>
