@@ -20,6 +20,8 @@ html,body{height:100%;overflow:hidden;user-select:none}
 .tbox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .tbox .hero{margin-bottom:-6px}
 .big{font-family:var(--font-display);font-weight:400;font-size:clamp(52px,11vw,104px);line-height:.95;margin:6px 0;color:var(--ink);text-shadow:0 6px 0 var(--wall),0 10px 30px #000}
+.big small{display:block;margin-top:10px;font-size:.36em;line-height:1.1;letter-spacing:.04em;color:var(--in);text-shadow:0 3px 0 var(--stroke)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}  /* 화면엔 안 보이고 읽기 도구만 읽음 */
 .sub{color:var(--muted);margin:0 0 10px;max-width:30em}
 .col{display:flex;flex-direction:column;gap:10px;width:min(260px,80vw)}
 .col button{font-size:18px;min-height:52px}
