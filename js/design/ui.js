@@ -1,7 +1,7 @@
 /* =====================================================================
    RM.ui — DOM 컴포넌트 도우미 (모양은 css/components.css)
    ---------------------------------------------------------------------
-   volume(el, value, max)           체력 = 스피커 볼륨 막대. el 에 class="vol"
+   hearts(el, value, max)           체력 = 하트 개수 (찬 하트 + 빈 하트). el 에 class="hearts"
    beatDots(el, total, inputCount)  박자 점 만들기. el 에 class="dots"
    setBeat(el, i)                   i 번째 점 켜기 (-1 이면 모두 끔)
    commandSlots(el, queue, opt)     커맨드 슬롯 4칸 채우기. el 에 class="slots"
@@ -14,11 +14,12 @@
    guide(el, {cells, ring, text, tone}) 튜토리얼 따라 하기 안내판(.guide) — 박자 칸·줄어드는 원·문구
    ===================================================================== */
 (function(){
-  const SPEAKER = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 6 H5 L9 2.5 V13.5 L5 10 H2 Z" fill="#F4F1FF"/></svg>';
+  const HEART = '<path d="M8 14 C3 10.5 1 8 1 5.5 C1 3.5 2.6 2 4.5 2 C6 2 7.2 2.9 8 4.1 C8.8 2.9 10 2 11.5 2 C13.4 2 15 3.5 15 5.5 C15 8 13 10.5 8 14 Z" stroke-width="1.6" stroke-linejoin="round"/>';
 
-  function volume(el, value, max = 3){
+  function hearts(el, value, max = 3){
     const v = Math.max(0, Math.min(value, max));
-    el.innerHTML = SPEAKER + Array.from({length: max}, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('');
+    el.innerHTML = Array.from({length: max}, (_, i) =>
+      `<svg class="${i < v ? 'on' : 'off'}" viewBox="0 0 16 16" aria-hidden="true">${HEART}</svg>`).join('');
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', `체력 ${v} / ${max}`);
     el.classList.toggle('hurt', v === 1);
@@ -102,5 +103,5 @@
     m.textContent = o.text || ''; m.className = 'gmsg' + (o.tone ? ' ' + o.tone : '');
   }
 
-  RM.ui = { volume, beatDots, setBeat, commandSlots, keyCap, flash, toast, tip, bounce, guide };
+  RM.ui = { hearts, beatDots, setBeat, commandSlots, keyCap, flash, toast, tip, bounce, guide };
 })();

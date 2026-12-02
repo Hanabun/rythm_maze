@@ -38,13 +38,13 @@ button.danger{background:var(--out);border-color:var(--out);color:#2a0b07;font-w
 /* ---------- 키캡 (본문 속 키 이름) ---------- */
 kbd,.kbd{display:inline-block;min-width:1.8em;padding:1px 7px;border-radius:5px;background:var(--chip);border:1px solid var(--line2);box-shadow:inset 0 -2px 0 var(--stroke);font:700 13px/1.5 var(--font-body);color:var(--ink);text-align:center}
 
-/* ---------- 체력 = 스피커 볼륨 막대 (RM.ui.volume) ---------- */
-.vol{display:flex;align-items:flex-end;gap:4px;height:24px}
-.vol svg{margin-right:2px}
-.vol i{display:block;width:10px;border-radius:3px;background:var(--chip);border:2px solid var(--stroke)}
-.vol i:nth-of-type(1){height:11px}.vol i:nth-of-type(2){height:16px}.vol i:nth-of-type(3){height:22px}
-.vol i.on{background:var(--in);box-shadow:inset 0 -4px 0 var(--in-dark)}
-.vol.hurt i.on{background:var(--out);box-shadow:inset 0 -4px 0 var(--out-dark)}
+/* ---------- 체력 = 하트 개수 (RM.ui.hearts) — 찬 하트는 코랄, 잃은 체력은 빈 하트 ---------- */
+.hearts{display:flex;align-items:center;gap:3px;height:24px}
+.hearts svg{display:block;width:20px;height:20px}
+.hearts .on path{fill:var(--out);stroke:var(--stroke)}
+.hearts .off path{fill:var(--chip);stroke:var(--line2)}
+.hearts.hurt .on{animation:heartbeat 1s ease-in-out infinite}   /* 1칸 남으면 두근두근 */
+@keyframes heartbeat{0%,60%,100%{transform:none}15%{transform:scale(1.18)}30%{transform:scale(.96)}}
 
 /* ---------- 입력/실행 배지 ---------- */
 .phase{font-family:var(--font-display);font-size:18px;min-width:74px;text-align:center;padding:2px 10px;border-radius:var(--radius-s);background:#000a}
@@ -116,6 +116,6 @@ kbd,.kbd{display:inline-block;min-width:1.8em;padding:1px 7px;border-radius:5px;
 .toast.show{opacity:1;transition:none}
 
 @media(prefers-reduced-motion:reduce){
-  .hero.bounce,.pk,.pk.good::after{animation:none}
+  .hero.bounce,.hearts.hurt .on,.pk,.pk.good::after{animation:none}
   .flash.on{box-shadow:inset 0 0 0 6px var(--c)}
 }

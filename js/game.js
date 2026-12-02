@@ -317,7 +317,7 @@ function onBeat(now){
       const healed = S.player.hp < 3;
       if(healed) S.player.hp++;
       S.fx.push({t:'text', text:'퍼펙트!', x:S.player.x, y:S.player.y - .4, c:C.beat, at:now, life:1000, big:true});
-      if(healed) S.fx.push({t:'text', text:'볼륨 +1', x:S.player.x, y:S.player.y + .5, c:C.in, at:now + 150, life:900});
+      if(healed) S.fx.push({t:'text', text:'+1 ♥', x:S.player.x, y:S.player.y + .5, c:C.out, at:now + 150, life:900});
       [1047, 1319, 1568, 2093].forEach((f, i) => setTimeout(() => beep(f, .1, 'triangle', .07), i*60));
     } else beep(S.step === 0 ? 330 : 247, .08, 'triangle', .09);
     execute(S.step, now, true, !rev);
@@ -411,7 +411,7 @@ function execute(s, now, pOn = true, eOn = true){
   if(S.player.hp <= 0){
     if(!S.tut) return endGame(false);
     S.player.hp = 3;
-    S.fx.push({t:'text', text:'체력 회복', x:S.player.x, y:S.player.y + .5, c:C.in, at:now + 150, life:900});
+    S.fx.push({t:'text', text:'♥ 회복', x:S.player.x, y:S.player.y + .5, c:C.out, at:now + 150, life:900});
     toast('튜토리얼에서는 쓰러지지 않아요 · 체력 회복');
   }
   if(S.exit && S.player.x === S.exit.x && S.player.y === S.exit.y) return endGame(true);
@@ -697,7 +697,7 @@ RM.ui.beatDots(dotsEl, 8, 4);
 RM.ui.commandSlots(slotsEl, []);
 function updateHUD(pop){
   if(!S) return;
-  RM.ui.volume($('hp'), S.player.hp, 3);   // 체력 = 스피커 볼륨 막대 3칸
+  RM.ui.hearts($('hp'), S.player.hp, 3);   // 체력 = 하트 개수
   const ph = $('phase');
   ph.textContent = S.phase === 'input' ? '입력' : S.phase === 'output' ? '실행' : '준비';
   ph.style.color = S.phase === 'input' ? 'var(--in)' : S.phase === 'output' ? 'var(--out)' : 'var(--muted)';

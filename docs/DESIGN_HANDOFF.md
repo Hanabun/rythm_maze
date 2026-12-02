@@ -13,7 +13,7 @@
 index.html                게임 화면 (마크업 + 스크립트 불러오기 순서만)
 css/
   tokens.css              디자인 토큰: 색 · 글꼴 · 모서리 · 박자 길이 (CSS 변수)
-  components.css          재사용 UI 조각: 버튼 · 카드 · 볼륨 막대 · 커맨드 슬롯 · 말풍선 …
+  components.css          재사용 UI 조각: 버튼 · 카드 · 체력 하트 · 커맨드 슬롯 · 말풍선 …
   game.css                게임 화면 전용 배치 (다른 화면에선 안 써도 됨)
 assets/svg/               캐릭터 정지 그림 (DOM <img> 용)
   bippy.svg  noise-cube.svg  noise-speaker.svg  noise-metronome.svg
@@ -24,7 +24,7 @@ js/design/                디자인 모듈 — 게임 규칙과 무관, 전부 w
   sprites.js              RM.sprites 캐릭터 그리기 (비피 + 적 3종, 포즈 4종)
   tiles.js                RM.tiles   바닥 · 벽 · 비트/경고 타일 · 출구 무대 · 예상 경로
   fx.js                   RM.fx      순간 효과 (글자 · 음파 · 방어 링 · 패링 · 쓰러짐)
-  ui.js                   RM.ui      DOM 도우미 (볼륨 · 박자 점 · 슬롯 · 키 카드 · 번쩍임 · 알림 · 말풍선)
+  ui.js                   RM.ui      DOM 도우미 (하트 · 박자 점 · 슬롯 · 키 카드 · 번쩍임 · 알림 · 말풍선)
 js/game.js                게임 로직 (규칙 · 판정 · 적 AI · 입력 · 화면 흐름). 그리기는 RM.* 호출만
 design/gallery.html       디자인 갤러리 + 튜토리얼 장면 예제(TUTORIAL_SCENE)
 docs/DESIGN_HANDOFF.md    이 문서
@@ -176,7 +176,7 @@ RM.icons.NAME.attack                         // '공격'
 |---|---|---|
 | 버튼 | `<button>` · `.main` · `.danger` | — |
 | 카드 · 오버레이 | `.ov > .card` | — |
-| 체력 볼륨 막대 | `<span class="vol">` | `RM.ui.volume(el, 값, 최대=3)` |
+| 체력 하트 | `<span class="hearts">` | `RM.ui.hearts(el, 값, 최대=3)` — 1칸 남으면 두근거림 |
 | 입력/실행 배지 | `<span class="phase">` | (글자·색은 직접) |
 | 박자 점 8개 | `<div class="dots">` | `RM.ui.beatDots(el)` · `RM.ui.setBeat(el, i)` |
 | 커맨드 슬롯 | `<div class="slots">` | `RM.ui.commandSlots(el, queue, {ok, run, pop})` |
@@ -278,7 +278,7 @@ RM.color 와 (해당되면) css/tokens.css, RM.CSS_VARS 를 같이 고치고, �
 
 ### 결과 확인 체크리스트
 - [ ] `design/gallery.html` — 콘솔 오류 없음, 색 검사 **일치**, 새 조각이 4방향·4포즈로 정상.
-- [ ] `index.html` — 게임 시작 → 입력 4박/실행 4박이 돌아감, HUD 볼륨·슬롯·박자 점 정상, 콘솔 오류 없음.
+- [ ] `index.html` — 게임 시작 → 입력 4박/실행 4박이 돌아감, HUD 하트·슬롯·박자 점 정상, 콘솔 오류 없음.
 - [ ] 하드 모드에서 적 커맨드 창·경고 타일·비트 타일이 숨겨짐.
 - [ ] OS "동작 줄이기"를 켜면 스쿼시·흔들림이 멈춤.
 - [ ] 휴대폰 폭(약 375px)에서 가로 스크롤 없음.
