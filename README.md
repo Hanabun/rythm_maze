@@ -33,7 +33,7 @@
 2. **전투** (적이 있는 짧은 통로) — 두 번째 박자마다 공격하는 튜토리얼 적을 공격·방어·Parry로 쓰러뜨리기
 3. **탈출** (여러 번 꺾인 길) — 청록빛 `출구` 칸에 도착하면 클리어
 
-맵은 `index.html`의 `TUT_STEPS`에 문자열로 들어 있습니다 (`#` 벽 · `P` 플레이어 · `T` 목표 칸 · `E` 적 · `X` 출구).
+맵은 `js/game.js`의 `TUT_STEPS`에 문자열로 들어 있습니다 (`#` 벽 · `P` 플레이어 · `T` 목표 칸 · `E` 적 · `X` 출구).
 
 튜토리얼 중에는 하드 모드·반전 옵션이 꺼지고, 체력이 0이 되면 다시 채워집니다.
 
@@ -70,12 +70,25 @@
 
 ## 구조
 
+외부 라이브러리·빌드 도구 없이 일반 `<script>`만 써서, `index.html`을 바로 열어도 실행됩니다.
+
 ```
-index.html   게임 전체 (HTML · CSS · JavaScript, 외부 라이브러리 없음)
-README.md    이 문서
+index.html              게임 화면 (마크업 + 불러오기 순서)
+css/                    tokens.css(디자인 토큰) · components.css(공용 UI) · game.css(게임 화면 배치)
+js/design/              디자인 모듈 (window.RM): 색 · 아이콘 · 움직임 · 캐릭터 · 타일 · 효과 · UI
+js/game.js              게임 규칙 · 적 AI · 입력 · 화면 흐름
+assets/svg/             캐릭터 그림 (비피, 쿵쿵이, 붕붕이, 째깍이)
+design/gallery.html     디자인 갤러리 + 튜토리얼 장면 예제
+docs/DESIGN_HANDOFF.md  디자인 인수인계 가이드 (튜토리얼 등 새 화면 만들기, AI 활용법)
+CLAUDE.md               AI 코딩 도구용 규칙 요약
 ```
 
-## 주요 설정값 (`index.html` 스크립트 상단)
+## 아트 스타일
+
+'토이 스피커 미궁' — 헤드폰을 쓴 음표 젤리 **비피**가 소음 몬스터를 피해 출구 무대로 탈출합니다.
+색·캐릭터·타일·UI는 `design/gallery.html`에서 한눈에 볼 수 있고, 다시 쓰는 방법은 [docs/DESIGN_HANDOFF.md](docs/DESIGN_HANDOFF.md)에 있습니다.
+
+## 주요 설정값 (`js/game.js` 상단)
 
 | 상수 | 기본값 | 설명 |
 |---|---|---|

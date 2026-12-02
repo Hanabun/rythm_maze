@@ -1,0 +1,121 @@
+/* =====================================================================
+   재사용 UI 컴포넌트 — 게임 화면, 튜토리얼, 기타 새 화면에서 같이 씀
+   tokens.css 다음에 불러올 것. 예시는 design/gallery.html 참고.
+   ===================================================================== */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
+
+/* ---------- 글자 ---------- */
+.lbl{color:var(--muted);font-size:13px}
+.display{font-family:var(--font-display);font-weight:400}
+.in-c{color:var(--in)}.out-c{color:var(--out)}.exit-c{color:var(--exit)}.beat-c{color:var(--beat)}
+
+/* ---------- 버튼 ---------- */
+button{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:var(--radius);padding:9px 16px;min-height:44px;cursor:pointer}
+button:hover{background:var(--chip-hover)}
+button:focus-visible{outline:2px solid var(--in);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--in);color:#16200a;border-color:var(--in);font-weight:700}
+button.danger{background:var(--out);border-color:var(--out);color:#2a0b07;font-weight:700}
+
+/* ---------- 레이아웃 조각 ---------- */
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.sp{flex:1}
+
+/* ---------- 오버레이 · 카드 ---------- */
+.ov{position:fixed;inset:0;background:#0b0a09e6;display:grid;place-items:center;z-index:10;padding:16px}
+.ov[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-l);padding:26px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.card h1{font-family:var(--font-display);font-size:40px;line-height:1.05;margin:0 0 10px;font-weight:400}
+.card h2{font-family:var(--font-display);font-size:26px;margin:0 0 12px;font-weight:400}
+.card p,.card li{color:var(--soft);margin:6px 0}
+.card ul{padding-left:20px;margin:8px 0 16px}
+
+/* ---------- 토글 ---------- */
+.tg{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:36px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--in)}
+
+/* ---------- 키캡 (본문 속 키 이름) ---------- */
+kbd,.kbd{display:inline-block;min-width:1.8em;padding:1px 7px;border-radius:5px;background:var(--chip);border:1px solid var(--line2);box-shadow:inset 0 -2px 0 var(--stroke);font:700 13px/1.5 var(--font-body);color:var(--ink);text-align:center}
+
+/* ---------- 체력 = 스피커 볼륨 막대 (RM.ui.volume) ---------- */
+.vol{display:flex;align-items:flex-end;gap:4px;height:24px}
+.vol svg{margin-right:2px}
+.vol i{display:block;width:10px;border-radius:3px;background:var(--chip);border:2px solid var(--stroke)}
+.vol i:nth-of-type(1){height:11px}.vol i:nth-of-type(2){height:16px}.vol i:nth-of-type(3){height:22px}
+.vol i.on{background:var(--in);box-shadow:inset 0 -4px 0 var(--in-dark)}
+.vol.hurt i.on{background:var(--out);box-shadow:inset 0 -4px 0 var(--out-dark)}
+
+/* ---------- 입력/실행 배지 ---------- */
+.phase{font-family:var(--font-display);font-size:18px;min-width:74px;text-align:center;padding:2px 10px;border-radius:var(--radius-s);background:#000a}
+
+/* ---------- 박자 점 8개 (RM.ui.beatDots) ---------- */
+.dots{display:flex;gap:5px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--chip);display:block}
+.dots i.in{box-shadow:inset 0 0 0 2px #5d7a2a}.dots i.out{box-shadow:inset 0 0 0 2px #7a3528}
+.dots i.cur.in{background:var(--in)}.dots i.cur.out{background:var(--out)}
+
+/* ---------- 커맨드 슬롯 4칸 (RM.ui.commandSlots) ---------- */
+.slots{display:flex;gap:6px;padding:4px;background:var(--deep);border:2px solid var(--stroke);border-radius:10px}
+.slots div{width:38px;height:38px;border-radius:7px;border:2px solid transparent;display:grid;place-items:center;background:var(--chip);transition:transform .08s}
+.slots div.filled{border-color:var(--line2)}
+.slots div.ok{border-color:var(--beat);box-shadow:0 0 10px #FFD23F66}
+.slots div.run{border-color:var(--out);background:#3A1F2E;transform:scale(1.08)}
+.slots div.pop{transform:scale(1.18)}
+.ico{display:block}
+
+/* ---------- 박자 표시등 4개 ---------- */
+.beats{display:flex;gap:10px}
+.beats i{width:16px;height:16px;border-radius:50%;background:var(--chip);transition:background .3s,box-shadow .3s}
+.beats i.on{background:var(--in);box-shadow:0 0 14px var(--in);transition:none}
+
+/* ---------- 눌린 키 카드 (RM.ui.keyCap) ---------- */
+.pk{position:relative;flex:none;width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);display:grid;place-items:center;color:var(--muted);animation:pin .14s ease-out}
+.pk.good{background:var(--beat);border-color:var(--beat);box-shadow:0 0 18px #FFD23F99}
+.pk.good::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:3px solid var(--beat);animation:burst .45s ease-out forwards}
+.pk.good .ico path{stroke:#2a2000}
+.pk em{position:absolute;top:-21px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;color:var(--beat);white-space:nowrap}
+.pk.secret{background:#fff6c8;border-color:#fff}
+@keyframes pin{from{transform:scale(.55);opacity:0}}
+@keyframes burst{to{inset:-18px;opacity:0}}
+
+/* ---------- 비피 그림 (박자마다 .bounce 를 다시 붙이면 통통 튐) ---------- */
+.hero{width:150px;height:150px;transform-origin:50% 90%}
+.hero.bounce{animation:squash var(--beat-ms) ease-out}
+@keyframes squash{0%{transform:scale(1.1,.88) translateY(4px)}35%{transform:scale(.96,1.05) translateY(-3px)}100%{transform:none}}
+
+/* ---------- 튜토리얼 말풍선 (비피가 안내) ---------- */
+.tip{display:flex;gap:12px;align-items:flex-start;max-width:420px;padding:14px 16px;border-radius:var(--radius-l);background:var(--panel);border:2px solid var(--in);box-shadow:0 8px 0 var(--stroke)}
+.tip img{width:48px;height:48px;flex:none}
+.tip b{display:block;font-family:var(--font-display);font-weight:400;font-size:18px;color:var(--in)}
+.tip p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.tip.warn{border-color:var(--out)}.tip.warn b{color:var(--out)}
+
+/* ---------- 따라 하기 안내판 (RM.ui.guide) — 박자 칸 4개 + 줄어드는 원 + 안내 문구 ---------- */
+.guide{display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+.guide .gcells{display:flex;gap:18px}
+.gcell{position:relative;width:54px;height:54px;border-radius:10px;border:3px solid var(--line2);background:var(--panel);display:grid;place-items:center;font:700 22px/1 var(--font-body);color:var(--muted)}
+.gcell small{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.gcell.next{border-color:var(--beat);background:var(--beat-bg);color:var(--beat)}
+.gcell.now{border-color:var(--beat);background:var(--beat);color:var(--deep);box-shadow:0 0 18px var(--beat)}
+.gcell.ok{border-color:var(--in);background:var(--in);color:var(--deep)}
+.gcell.miss{border-color:var(--line);color:var(--line2)}
+.gcell.run{border-color:var(--out);color:var(--out);transform:scale(1.08)}
+.gcell.done{border-color:var(--out-dark);opacity:.6}
+.gring{position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--beat);transform:scale(var(--s,1));opacity:var(--o,0)}
+.gmsg{margin:0;padding:4px 14px;border-radius:20px;background:#000a;font-weight:700;font-size:17px;color:var(--ink);text-align:center}
+.gmsg.good{color:var(--in)}.gmsg.bad{color:var(--out)}
+.gmsg.beat{color:var(--beat);font:400 30px/1.2 var(--font-display)}
+
+/* ---------- 화면 테두리 박자 번쩍임 (RM.ui.flash) ---------- */
+.flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 transparent;transition:box-shadow .38s ease-out;z-index:5}
+.flash.on{transition:none;box-shadow:inset 0 0 0 8px var(--c),inset 0 0 70px 6px var(--c)}
+
+/* ---------- 짧은 알림 (RM.ui.toast) — 부모에 position 필요 ---------- */
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:20px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+.toast.show{opacity:1;transition:none}
+
+@media(prefers-reduced-motion:reduce){
+  .hero.bounce,.pk,.pk.good::after{animation:none}
+  .flash.on{box-shadow:inset 0 0 0 6px var(--c)}
+}

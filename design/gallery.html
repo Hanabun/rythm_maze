@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디자인 갤러리 · 리듬 미로 탈출</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+/* 갤러리 페이지 전용 배치 — 게임/튜토리얼에서는 쓰지 않음 */
+body{padding:0 16px 80px}
+main{max-width:1120px;margin:0 auto}
+header{padding:40px 0 8px}
+header h1{font-family:var(--font-display);font-weight:400;font-size:clamp(36px,6vw,56px);margin:0;line-height:1.1}
+header p{color:var(--soft);max-width:46em;margin:8px 0 0}
+nav{position:sticky;top:0;z-index:4;display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:var(--radius);font-size:14px}
+nav a:hover{background:var(--chip);color:var(--ink)}
+section{padding:36px 0 8px;border-bottom:1px solid var(--line)}
+section>h2{font-family:var(--font-display);font-weight:400;font-size:30px;margin:0 0 4px}
+section>p.lbl{margin:0 0 16px;font-size:14px}
+code{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--deep);padding:1px 5px;border-radius:4px;color:var(--soft)}
+pre{margin:12px 0 0;padding:14px 16px;background:var(--deep);border:1px solid var(--line);border-radius:10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace;color:var(--soft)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-l);padding:16px}
+.sw{height:56px;border-radius:10px;border:3px solid var(--stroke);margin-bottom:8px}
+.sw+b{display:block;font-size:14px}.sw~span{font-size:12px;color:var(--muted);display:block}
+.chars{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.chars .panel{display:flex;flex-direction:column;gap:10px}
+.chars .top{display:flex;gap:12px;align-items:center}
+.chars img{width:72px;height:72px;flex:none}
+.chars h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:24px}
+.chars canvas{width:100%;height:auto;border-radius:10px;background:var(--floor)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg button{min-height:36px;padding:5px 12px;font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--in);color:var(--in)}
+.wide{width:100%;height:auto;display:block;border-radius:12px}
+.cap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px;text-align:center;font-size:13px;color:var(--muted)}
+.demo{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.status{margin-top:10px;font-size:14px}
+.ok-c{color:var(--exit)}.bad-c{color:var(--out)}
+.scene{position:relative;margin-top:12px}
+.scene .tip{position:absolute;left:16px;top:16px;max-width:min(380px,calc(100% - 32px))}
+.scene .toast{top:auto;bottom:14px}
+@media(max-width:600px){.cap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="lbl">리듬 미로 탈출 · 아트 컨셉 '토이 스피커 미궁'</div>
+  <h1>디자인 갤러리</h1>
+  <p>게임에서 쓰는 색, 캐릭터, 타일, 효과, UI 조각을 한곳에 모았습니다. 모두 <code>css/</code>와 <code>js/design/</code>의 공용 모듈로 그려지므로, 튜토리얼 같은 새 화면도 같은 코드로 만들 수 있습니다. 사용법은 <code>docs/DESIGN_HANDOFF.md</code>를 보세요.</p>
+</header>
+<nav aria-label="갤러리 목차">
+  <a href="#tokens">색</a><a href="#type">글꼴</a><a href="#chars">캐릭터</a><a href="#tiles">타일</a>
+  <a href="#fx">효과</a><a href="#icons">아이콘</a><a href="#ui">UI 조각</a><a href="#tutorial">튜토리얼 장면 예제</a>
+  <span class="sp"></span>
+  <label class="tg" style="margin:0;min-height:32px"><input type="checkbox" id="flashOn"> 박자 번쩍임</label>
+</nav>
+
+<section id="tokens">
+  <h2>색</h2>
+  <p class="lbl"><code>css/tokens.css</code>(CSS 변수)와 <code>js/design/tokens.js</code>(<code>RM.color</code>)가 같은 값을 갖습니다. 아래 검사가 둘이 맞는지 확인합니다.</p>
+  <div class="grid" id="swatches"></div>
+  <div class="status" id="tokenCheck"></div>
+</section>
+
+<section id="type">
+  <h2>글꼴</h2>
+  <p class="lbl">제목·숫자·효과 글자는 <code>--font-display</code>(Jua), 본문은 <code>--font-body</code>(Noto Sans KR).</p>
+  <div class="panel">
+    <div class="display" style="font-size:48px;line-height:1.1">리듬 미로 탈출 123</div>
+    <div class="display" style="font-size:26px;color:var(--beat)">퍼펙트! · Parry! · 방어!</div>
+    <p style="margin:10px 0 0;color:var(--soft)">본문 — 박자에 맞춰 커맨드를 넣고, 적의 수를 읽어 미로를 빠져나가세요.</p>
+    <p class="lbl" style="margin:4px 0 0">라벨 — 0.5초 박자 · 허용 오차 ±0.13초</p>
+  </div>
+</section>
+
+<section id="chars">
+  <h2>캐릭터</h2>
+  <p class="lbl">왼쪽 그림은 <code>assets/svg/</code>의 정지 그림(DOM용), 오른쪽은 <code>RM.sprites.draw()</code>로 그린 캔버스 그림입니다. 포즈: 대기 · 공격 · 방어 · 피격.</p>
+  <div class="seg" style="margin-bottom:12px">
+    <span class="lbl">바라보는 방향</span>
+    <button data-face="up">위</button><button data-face="down" aria-pressed="true">아래</button>
+    <button data-face="left">왼쪽</button><button data-face="right">오른쪽</button>
+  </div>
+  <div class="chars" id="charList"></div>
+</section>
+
+<section id="tiles">
+  <h2>타일</h2>
+  <p class="lbl"><code>RM.tiles.*</code> — 바닥(두 톤), 벽(윗면·옆면), 비트 타일, 경고 타일, 출구 무대, 예상 경로.</p>
+  <div class="panel">
+    <canvas class="wide" id="tileCv" width="960" height="170"></canvas>
+    <div class="cap"><span>floor</span><span>floor (alt)</span><span>wall</span><span>beat</span><span>warn</span><span>exit</span></div>
+  </div>
+</section>
+
+<section id="fx">
+  <h2>효과</h2>
+  <p class="lbl"><code>RM.fx.draw()</code> — 버튼을 누르면 가운데 칸에서 재생됩니다.</p>
+  <div class="panel">
+    <div class="seg" id="fxBtns"></div>
+    <canvas class="wide" id="fxCv" width="960" height="220" style="margin-top:12px"></canvas>
+  </div>
+</section>
+
+<section id="icons">
+  <h2>커맨드 아이콘</h2>
+  <p class="lbl">DOM은 <code>RM.icons.svg(action, size)</code>, 캔버스는 <code>RM.icons.draw(ctx, action, x, y, size)</code>.</p>
+  <div class="panel demo" id="iconRow"></div>
+</section>
+
+<section id="ui">
+  <h2>UI 조각</h2>
+  <p class="lbl"><code>css/components.css</code>의 클래스 + <code>RM.ui.*</code> 도우미.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+    <div class="panel">
+      <div class="lbl">버튼 — <code>button</code> · <code>.main</code> · <code>.danger</code></div>
+      <div class="row" style="margin-top:8px"><button class="main">게임 시작</button><button>옵션</button><button class="danger">하드 모드</button></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">체력 볼륨 — <code>.vol</code> + <code>RM.ui.volume(el, 값, 최대)</code></div>
+      <div class="demo" style="margin-top:10px"><span class="vol" id="volDemo"></span>
+        <button id="volDown" aria-label="체력 1 줄이기">−</button><button id="volUp" aria-label="체력 1 늘리기">+</button></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">입력/실행 배지 + 박자 점 — <code>.phase</code> · <code>.dots</code> + <code>RM.ui.beatDots</code> · <code>setBeat</code></div>
+      <div class="demo" style="margin-top:10px"><span class="phase" id="phaseDemo">입력</span><div class="dots" id="dotsDemo"></div></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">커맨드 슬롯 — <code>.slots</code> + <code>RM.ui.commandSlots(el, queue, opt)</code></div>
+      <div class="demo" style="margin-top:10px"><div class="slots" id="slotsDemo"></div></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">눌린 키 카드 — <code>RM.ui.keyCap(action, 정박인지)</code></div>
+      <div class="demo lane" id="capsDemo" style="justify-content:flex-start;height:auto;padding-top:24px"></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">키캡 — <code>&lt;kbd&gt;</code></div>
+      <p style="margin:10px 0 0"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 이동 · <kbd>Space</kbd> 공격 · <kbd>Ctrl</kbd> 방어</p>
+    </div>
+    <div class="panel">
+      <div class="lbl">튜토리얼 말풍선 — <code>.tip</code> / <code>RM.ui.tip({title, text, warn})</code></div>
+      <div id="tipDemo" style="display:flex;flex-direction:column;gap:12px;margin-top:10px"></div>
+    </div>
+    <div class="panel">
+      <div class="lbl">카드 · 토글 — <code>.card</code> · <code>.tg</code></div>
+      <div class="card" style="margin-top:10px;padding:18px">
+        <h2 style="font-size:22px">탈출 성공!</h2>
+        <p>스테이지 1을 클리어했어요.</p>
+        <label class="tg"><input type="checkbox" checked> 박자 소리</label>
+      </div>
+    </div>
+    <div class="panel" style="position:relative;min-height:120px">
+      <div class="lbl">알림 — <code>.toast</code> + <code>RM.ui.toast(el, 글)</code> · 비피 튀기기 <code>RM.ui.bounce(el)</code></div>
+      <div class="demo" style="margin-top:10px"><button id="toastBtn">알림 띄우기</button><img class="hero" id="heroDemo" src="../assets/svg/bippy.svg" alt="비피" style="width:72px;height:72px"></div>
+      <div class="toast" id="toastDemo"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tutorial">
+  <h2>튜토리얼 장면 예제</h2>
+  <p class="lbl">튜토리얼 항목을 만들 때 복사해서 시작할 수 있는 최소 장면입니다. 게임 규칙 코드(<code>js/game.js</code>) 없이 디자인 모듈만으로 "입력 4박 → 실행 4박"을 대본대로 재생합니다. 소스는 이 파일 아래쪽 <code>TUTORIAL_SCENE</code>에 있습니다.</p>
+  <div class="panel">
+    <div class="demo" style="justify-content:space-between">
+      <div class="demo"><span class="phase" id="tutPhase">입력</span><div class="dots" id="tutDots"></div><div class="slots" id="tutSlots"></div></div>
+      <div class="vol" id="tutVol"></div>
+    </div>
+    <div class="scene">
+      <canvas class="wide" id="tutCv" width="960" height="420"></canvas>
+      <div id="tutTip"></div>
+      <div class="toast" id="tutToast"></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="flash" id="flash"></div>
+
+<script src="../js/design/tokens.js"></script>
+<script src="../js/design/icons.js"></script>
+<script src="../js/design/motion.js"></script>
+<script src="../js/design/sprites.js"></script>
+<script src="../js/design/tiles.js"></script>
+<script src="../js/design/fx.js"></script>
+<script src="../js/design/ui.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const C = RM.color, BEAT = 500, ASSET = '../';
+
+/* ---------- 공용 박자 시계: 0.5초마다 beatIndex++ ---------- */
+const clock = { start: performance.now(), index: 0, beatTime: performance.now() };
+const views = [];   // 매 프레임 그릴 것들: fn(now, p, beatIndex)
+function frame(now){
+  requestAnimationFrame(frame);
+  while(now - clock.beatTime >= BEAT){
+    clock.beatTime += BEAT; clock.index++;
+    onBeat.forEach(f => f(clock.index, now));
+  }
+  const p = Math.min((now - clock.beatTime)/BEAT, 1);
+  views.forEach(v => v(now, p, clock.index));
+}
+const onBeat = [];
+onBeat.push(i => { if($('flashOn').checked) RM.ui.flash($('flash'), i % 8 < 4 ? C.in : C.out, i % 4 === 0); });
+
+// 고해상도 캔버스 준비 (CSS 크기는 width 속성 비율대로 늘어남)
+function hidpi(cv){
+  const w = cv.width, h = cv.height, d = devicePixelRatio || 1;
+  cv.width = w*d; cv.height = h*d;
+  const ctx = cv.getContext('2d'); ctx.scale(d, d);
+  return { ctx, w, h };
+}
+
+/* ---------- 색 ---------- */
+const sw = $('swatches');
+Object.entries(RM.color).forEach(([k, v]) => {
+  const d = document.createElement('div');
+  d.innerHTML = `<div class="sw" style="background:${v}"></div><b>${k}</b><span>${v}</span>`;
+  sw.appendChild(d);
+});
+const css = getComputedStyle(document.documentElement);
+const bad = Object.entries(RM.CSS_VARS).filter(([v, k]) => css.getPropertyValue(v).trim().toUpperCase() !== RM.color[k].toUpperCase());
+$('tokenCheck').innerHTML = bad.length
+  ? `<b class="bad-c">불일치 ${bad.length}개:</b> ` + bad.map(([v, k]) => `<code>${v}</code>=${css.getPropertyValue(v).trim()} ↔ <code>RM.color.${k}</code>=${RM.color[k]}`).join(', ')
+  : `<b class="ok-c">일치</b> — CSS 변수 ${Object.keys(RM.CSS_VARS).length}개가 RM.color 와 같습니다.`;
+
+/* ---------- 캐릭터 ---------- */
+let face = 'down';
+document.querySelectorAll('[data-face]').forEach(b => b.onclick = () => {
+  face = b.dataset.face;
+  document.querySelectorAll('[data-face]').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+['player', ...RM.sprites.ENEMY_KINDS].forEach(kind => {
+  const info = RM.sprites.INFO[kind];
+  const card = document.createElement('div'); card.className = 'panel';
+  card.innerHTML = `<div class="top"><img src="${ASSET + info.svg}" alt=""><div><h3 class="${kind === 'player' ? 'in-c' : 'out-c'}">${info.name}</h3><div class="lbl">${info.role} · <code>${kind}</code></div></div></div>
+    <p class="lbl" style="margin:0">${info.desc}</p><canvas width="440" height="120"></canvas>
+    <div class="cap" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0"><span>idle</span><span>attack</span><span>defend</span><span>hit</span></div>`;
+  $('charList').appendChild(card);
+  const { ctx, w, h } = hidpi(card.querySelector('canvas'));
+  views.push((now, p, bi) => {
+    ctx.clearRect(0, 0, w, h);
+    ['idle', 'attack', 'defend', 'hit'].forEach((pose, i) => {
+      const T = 80, cx = w/8 + i*w/4, cy = h/2 + 8;
+      RM.tiles.floor(ctx, cx - T/2, cy - T/2, T, i % 2);
+      RM.sprites.draw(ctx, { kind, x: cx, y: cy, size: T, face, pose, beat: p, beatIndex: bi });
+    });
+  });
+});
+
+/* ---------- 타일 ---------- */
+{
+  const { ctx, w } = hidpi($('tileCv')), T = 120, gap = (w - T*6)/5, y = 25;
+  views.push((now, p) => {
+    ctx.clearRect(0, 0, w, 170);
+    const x = i => i*(T + gap);
+    RM.tiles.floor(ctx, x(0), y, T, false);
+    RM.tiles.floor(ctx, x(1), y, T, true);
+    RM.tiles.wall(ctx, x(2), y, T, { top: true, side: true });
+    RM.tiles.floor(ctx, x(3), y, T, false); RM.tiles.beat(ctx, x(3), y, T, ((now/1200) % 1));
+    RM.tiles.warn(ctx, x(4), y, T);
+    RM.tiles.exit(ctx, x(5), y, T, { beat: p, beats: (now - clock.start)/BEAT });
+  });
+}
+
+/* ---------- 효과 ---------- */
+{
+  const { ctx, w } = hidpi($('fxCv')), T = 110, H = 220, list = [];
+  const ox = (w - T*5)/2, oy = (H - T)/2;
+  const presets = {
+    '퍼펙트! (text)': now => ({ t: 'text', text: '퍼펙트!', c: C.beat, big: true, life: 1000, x: 2, y: 0 }),
+    '방어! (text)':   now => ({ t: 'text', text: '방어!', c: C.exit, x: 2, y: 0 }),
+    '공격 음파 (wave)': now => ({ t: 'wave', face: 'right', c: C.beat, x: 3, y: 0 }),
+    '적 공격 (wave)': now => ({ t: 'wave', face: 'left', c: C.out, x: 1, y: 0 }),
+    '방어 링 (block)': now => ({ t: 'block', x: 2, y: 0 }),
+    'Parry (spark)':  now => ({ t: 'spark', x: 2, y: 0 }),
+    '쓰러짐 (die)':   now => ({ t: 'die', x: 2, y: 0 })
+  };
+  Object.entries(presets).forEach(([label, make]) => {
+    const b = document.createElement('button'); b.textContent = label;
+    b.onclick = () => { const now = performance.now(); list.push(Object.assign(make(now), { at: now })); };
+    $('fxBtns').appendChild(b);
+  });
+  views.push((now, p, bi) => {
+    ctx.clearRect(0, 0, w, H);
+    for(let i=0; i<5; i++) RM.tiles.floor(ctx, ox + i*T, oy, T, i % 2);
+    RM.sprites.draw(ctx, { kind: 'player', x: ox + 1.5*T, y: oy + T/2, size: T, face: 'right', beat: p, beatIndex: bi });
+    RM.sprites.draw(ctx, { kind: 'cube', x: ox + 3.5*T, y: oy + T/2, size: T, face: 'left', beat: p, beatIndex: bi });
+    for(let i = list.length - 1; i >= 0; i--) if(now - list[i].at >= RM.fx.life(list[i])) list.splice(i, 1);
+    list.forEach(f => RM.fx.draw(ctx, f, (now - f.at)/RM.fx.life(f), ox + f.x*T, oy + f.y*T, T));
+  });
+}
+
+/* ---------- 아이콘 ---------- */
+['up', 'down', 'left', 'right', 'attack', 'defend', 'wait'].forEach(a => {
+  const d = document.createElement('div');
+  d.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted)';
+  d.innerHTML = `<div class="slots"><div class="filled">${RM.icons.svg(a, 22)}</div></div><code>${a}</code><span>${RM.icons.NAME[a]}</span>`;
+  $('iconRow').appendChild(d);
+});
+
+/* ---------- UI 조각 ---------- */
+let vol = 3;
+RM.ui.volume($('volDemo'), vol);
+$('volDown').onclick = () => RM.ui.volume($('volDemo'), vol = Math.max(0, vol - 1));
+$('volUp').onclick = () => RM.ui.volume($('volDemo'), vol = Math.min(3, vol + 1));
+RM.ui.beatDots($('dotsDemo'));
+RM.ui.commandSlots($('slotsDemo'), ['up', 'attack', 'defend'], { ok: [true, true, false], run: 1 });
+[['right', true], ['attack', true], ['defend', false], ['up', true]].forEach(([a, g]) => $('capsDemo').appendChild(RM.ui.keyCap(a, g)));
+$('tipDemo').append(
+  RM.ui.tip({ title: '박자에 맞춰 움직여요', text: '테두리가 <b class="in-c">라임색</b>으로 번쩍일 때 <kbd>D</kbd>를 눌러 보세요.', base: ASSET }),
+  RM.ui.tip({ title: '적의 다음 칸!', text: '점선 칸에는 다음 박자에 적이 들어와요.', warn: true, base: ASSET })
+);
+$('toastBtn').onclick = () => RM.ui.toast($('toastDemo'), '지금은 실행 시간이에요', 900);
+onBeat.push(i => {
+  const b = i % 8;
+  $('phaseDemo').textContent = b < 4 ? '입력' : '실행';
+  $('phaseDemo').style.color = b < 4 ? 'var(--in)' : 'var(--out)';
+  RM.ui.setBeat($('dotsDemo'), b);
+  RM.ui.bounce($('heroDemo'));
+});
+
+/* =====================================================================
+   TUTORIAL_SCENE — 튜토리얼 장면 템플릿
+   ---------------------------------------------------------------------
+   map:    '#' 벽, '.' 바닥, 'X' 출구
+   actors: 장면에 나오는 캐릭터 (kind 는 RM.sprites.ENEMY_KINDS 또는 'player')
+   script: 8박자(입력 4 + 실행 4)를 한 바퀴로 반복. 박자마다 할 일을 적음.
+           input: 플레이어가 넣는 커맨드(슬롯에 표시), act: 그 박자에 캐릭터가 할 행동
+           tip:   말풍선 {title, text, warn}
+   실제 튜토리얼에서는 script 대신 플레이어 키 입력을 받아 같은 그리기 함수를 쓰면 됨.
+   ===================================================================== */
+const TUTORIAL_SCENE = {
+  map: [
+    '#########',
+    '#.......#',
+    '#.......X',
+    '#########'
+  ],
+  actors: {
+    bippy: { kind: 'player', x: 1, y: 2, face: 'right', hp: 3 },
+    noise: { kind: 'cube',   x: 5, y: 2, face: 'left',  hp: 2, plan: ['wait', 'left', 'wait', 'defend'] }
+  },
+  script: [
+    { input: 'right', tip: { title: '입력 시간', text: '박자에 맞춰 커맨드를 최대 4개 넣어요. <kbd>D</kbd> 오른쪽!' } },
+    { input: 'right' },
+    { input: 'attack', tip: { title: '공격은 앞 칸', text: '바라보는 앞 칸을 <kbd>Space</kbd>로 때려요.' } },
+    { input: 'defend', tip: { title: '적의 수 읽기', text: '머리 위 커맨드 창과 <b class="out-c">점선 칸</b>이 적의 다음 행동이에요.', warn: true } },
+    { act: { bippy: 'right', noise: 'wait' },   tip: { title: '실행 시간', text: '넣은 순서대로 한 박자에 하나씩 움직여요.' } },
+    { act: { bippy: 'right', noise: 'left' } },
+    { act: { bippy: 'attack', noise: 'wait' } },
+    { act: { bippy: 'defend', noise: 'defend' } }
+  ]
+};
+
+{
+  const S = TUTORIAL_SCENE, { ctx, w, h } = hidpi($('tutCv'));
+  const grid = S.map.map(r => [...r].map(ch => ch === '#' ? 1 : 0));
+  const exit = (() => { for(let y=0; y<S.map.length; y++){ const x = S.map[y].indexOf('X'); if(x >= 0) return { x, y }; } })();
+  let st, fx = [], queue = [];
+  const reset = () => {
+    st = JSON.parse(JSON.stringify(S.actors));
+    Object.values(st).forEach(a => { a.fx = a.x; a.fy = a.y; a.pose = 'idle'; a.hitT = -1e9; });
+    queue = []; fx = [];
+  };
+  reset();
+  RM.ui.beatDots($('tutDots')); RM.ui.commandSlots($('tutSlots'), []);
+
+  onBeat.push((i, now) => {
+    const b = i % 8, step = b % 4, beat = S.script[b];
+    if(b === 0) reset();
+    Object.values(st).forEach(a => { a.fx = a.x; a.fy = a.y; a.pose = 'idle'; });
+    if(beat.input) queue.push(beat.input);
+    if(beat.act) Object.entries(beat.act).forEach(([id, act]) => {
+      const a = st[id], d = RM.DIRS[act];
+      if(d){ a.face = act; const nx = a.x + d[0], ny = a.y + d[1];
+             if(!grid[ny][nx] && !Object.values(st).some(o => o !== a && o.x === nx && o.y === ny)){ a.x = nx; a.y = ny;
+               if(a.kind === 'player') fx.push({ t: 'tile', x: nx, y: ny, at: now, life: 1200 }); } }
+      if(act === 'defend') a.pose = 'defend';
+      if(act === 'attack'){
+        a.pose = 'attack';
+        const [dx, dy] = RM.DIRS[a.face], tx = a.x + dx, ty = a.y + dy;
+        fx.push({ t: 'wave', x: tx, y: ty, face: a.face, c: a.kind === 'player' ? C.beat : C.out, at: now });
+        Object.values(st).forEach(o => { if(o !== a && o.x === tx && o.y === ty){ o.hp--; o.hitT = now; fx.push({ t: 'text', text: '명중!', c: C.beat, x: tx, y: ty, at: now }); } });
+      }
+    });
+    if(beat.tip){ const t = $('tutTip'); t.innerHTML = ''; t.appendChild(RM.ui.tip(Object.assign({ base: ASSET }, beat.tip))); }
+    if(b === 4) RM.ui.toast($('tutToast'), '실행!', 500);
+    $('tutPhase').textContent = b < 4 ? '입력' : '실행';
+    $('tutPhase').style.color = b < 4 ? 'var(--in)' : 'var(--out)';
+    RM.ui.setBeat($('tutDots'), b);
+    RM.ui.commandSlots($('tutSlots'), queue, { ok: queue.map(() => true), run: b >= 4 ? step : -1, pop: !!beat.input });
+    RM.ui.volume($('tutVol'), st.bippy.hp);
+  });
+
+  views.push((now, p, bi) => {
+    const W = grid[0].length, H = grid.length, T = Math.floor(Math.min((w - 40)/W, (h - 150)/H));
+    const ox = (w - T*W)/2, oy = h - T*H - 24, ms = now - clock.beatTime, b = bi % 8;
+    ctx.clearRect(0, 0, w, h);
+    RM.tiles.board(ctx, ox, oy, T*W, T*H);
+    RM.tiles.maze(ctx, grid, ox, oy, T);
+    fx = fx.filter(f => now - f.at < RM.fx.life(f));
+    fx.forEach(f => { if(f.t === 'tile') RM.tiles.beat(ctx, ox + f.x*T, oy + f.y*T, T, (now - f.at)/RM.fx.life(f)); });
+    // 경고 타일: 적의 다음 이동 칸
+    const n = st.noise, nextAct = b >= 3 && b < 7 ? n.plan[(b + 1) % 4] : null;
+    if(n.hp > 0 && RM.DIRS[nextAct]){ const [dx, dy] = RM.DIRS[nextAct]; RM.tiles.warn(ctx, ox + (n.x + dx)*T, oy + (n.y + dy)*T, T); }
+    RM.tiles.exit(ctx, ox + exit.x*T, oy + exit.y*T, T, { beat: p, beats: (now - clock.start)/BEAT });
+    Object.values(st).forEach(a => {
+      if(a.hp <= 0) return;
+      const hit = now - a.hitT < 300 && Math.floor((now - a.hitT)/60) % 2 === 0;
+      const cx = ox + (RM.motion.slide(a.fx, a.x, ms) + .5)*T, cy = oy + (RM.motion.slide(a.fy, a.y, ms) + .5)*T;
+      RM.sprites.draw(ctx, { kind: a.kind, x: cx, y: cy, size: T, face: a.face, pose: hit ? 'hit' : a.pose, beat: p, beatIndex: bi });
+      if(a.plan){   // 적 머리 위 커맨드 창 (게임과 같은 모양)
+        const s = T*.3, g = 2, pad = 3, Wb = s*4 + g*3 + pad*2, x0 = cx - Wb/2, y0 = cy - T*.62 - s - pad*2 - 6;
+        ctx.fillStyle = C.deep; ctx.beginPath(); ctx.roundRect(x0, y0, Wb, s + pad*2, 6); ctx.fill();
+        ctx.strokeStyle = C.stroke; ctx.lineWidth = 2; ctx.stroke();
+        a.plan.forEach((act, i) => {
+          const bx = x0 + pad + i*(s + g), by = y0 + pad, cur = b >= 4 && i === b - 4;
+          ctx.globalAlpha = b >= 4 && i < b - 4 ? .3 : 1;
+          ctx.fillStyle = C.chip; ctx.beginPath(); ctx.roundRect(bx, by, s, s, 4); ctx.fill();
+          if(cur){ ctx.strokeStyle = C.beat; ctx.lineWidth = 2; ctx.stroke(); }
+          RM.icons.draw(ctx, act, bx, by, s); ctx.globalAlpha = 1;
+        });
+      }
+    });
+    fx.forEach(f => { if(f.t !== 'tile') RM.fx.draw(ctx, f, (now - f.at)/RM.fx.life(f), ox + f.x*T, oy + f.y*T, T); });
+  });
+}
+
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
