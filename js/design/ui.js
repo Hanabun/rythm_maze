@@ -1,0 +1,81 @@
+/* =====================================================================
+   RM.ui — DOM 컴포넌트 도우미 (모양은 css/components.css)
+   ---------------------------------------------------------------------
+   volume(el, value, max)           체력 = 스피커 볼륨 막대. el 에 class="vol"
+   beatDots(el, total, inputCount)  박자 점 만들기. el 에 class="dots"
+   setBeat(el, i)                   i 번째 점 켜기 (-1 이면 모두 끔)
+   commandSlots(el, queue, opt)     커맨드 슬롯 4칸 채우기. el 에 class="slots"
+                                    opt = { ok:[bool…] 정박 표시, run: 실행 중 칸 번호, pop: 마지막 칸 튀기 }
+   keyCap(action, good)             타이밍 연습용 눌린 키 카드(.pk) 요소 만들기
+   flash(el, color, strong)         화면 테두리 번쩍임. el 에 class="flash"
+   toast(el, text, ms)              짧은 알림. el 에 class="toast"
+   tip({title, text, warn})         튜토리얼 말풍선(.tip) 요소 만들기 — 비피 얼굴 포함
+   bounce(el)                       .hero 그림을 박자에 한 번 튀기기
+   ===================================================================== */
+(function(){
+  const SPEAKER = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 6 H5 L9 2.5 V13.5 L5 10 H2 Z" fill="#F4F1FF"/></svg>';
+
+  function volume(el, value, max = 3){
+    const v = Math.max(0, Math.min(value, max));
+    el.innerHTML = SPEAKER + Array.from({length: max}, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('');
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', `체력 ${v} / ${max}`);
+    el.classList.toggle('hurt', v === 1);
+  }
+
+  function beatDots(el, total = 8, inputCount = 4){
+    el.innerHTML = '';
+    for(let i=0; i<total; i++){ const d = document.createElement('i'); d.className = i < inputCount ? 'in' : 'out'; el.appendChild(d); }
+  }
+  function setBeat(el, i){ [...el.children].forEach((d, j) => d.classList.toggle('cur', j === i)); }
+
+  function commandSlots(el, queue, opt = {}){
+    const n = opt.count || 4;
+    while(el.children.length < n) el.appendChild(document.createElement('div'));
+    [...el.children].forEach((d, i) => {
+      const a = queue[i];
+      d.innerHTML = a ? RM.icons.svg(a, 22) : '';
+      d.className = (a ? (opt.ok && opt.ok[i] ? 'filled ok' : 'filled') : '') +
+        (opt.run === i ? ' run' : '') + (opt.pop && i === queue.length - 1 ? ' pop' : '');
+      d.title = a ? RM.icons.NAME[a] : '';
+    });
+    if(opt.pop){ const last = el.children[queue.length - 1]; if(last) setTimeout(() => last.classList.remove('pop'), 90); }
+  }
+
+  function keyCap(action, good){
+    const el = document.createElement('div');
+    el.className = 'pk' + (good ? ' good' : '');
+    el.innerHTML = RM.icons.svg(action, 22);
+    if(good){ const m = document.createElement('em'); m.textContent = '정박!'; el.appendChild(m); }
+    return el;
+  }
+
+  function flash(el, color, strong){
+    el.style.setProperty('--c', strong ? color : color + 'aa');
+    el.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('on')));
+  }
+
+  const toastTimers = new WeakMap();
+  function toast(el, text, ms = 600){
+    el.textContent = text; el.classList.add('show');
+    clearTimeout(toastTimers.get(el));
+    toastTimers.set(el, setTimeout(() => el.classList.remove('show'), ms));
+  }
+
+  // base: 페이지 위치에서 assets/ 까지의 상대 경로 (예: design/ 안의 페이지면 '../')
+  function tip({ title, text, warn = false, base = '' }){
+    const el = document.createElement('div');
+    el.className = 'tip' + (warn ? ' warn' : '');
+    const img = document.createElement('img'); img.src = base + RM.sprites.INFO.player.svg; img.alt = '';
+    const box = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = title;
+    const p = document.createElement('p'); p.innerHTML = text;   // <kbd>W</kbd> 같은 태그 허용 — 사용자 입력은 넣지 말 것
+    box.append(b, p); el.append(img, box);
+    return el;
+  }
+
+  function bounce(el){ el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); }
+
+  RM.ui = { volume, beatDots, setBeat, commandSlots, keyCap, flash, toast, tip, bounce };
+})();

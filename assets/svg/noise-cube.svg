@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="적 쿵쿵이: 코랄색 네모 큐브">
+  <ellipse cx="50" cy="91" rx="30" ry="5" fill="#000" opacity="0.3"/>
+  <path d="M50 26 V14" stroke="#1B1530" stroke-width="4"/>
+  <circle cx="50" cy="11" r="5" fill="#FFD23F" stroke="#1B1530" stroke-width="3"/>
+  <rect x="18" y="26" width="64" height="60" rx="14" fill="#FF6B4A" stroke="#1B1530" stroke-width="4"/>
+  <rect x="22" y="66" width="56" height="16" rx="8" fill="#E0482E"/>
+  <rect x="26" y="32" width="16" height="6" rx="3" fill="#FFFFFF" opacity="0.5"/>
+  <path d="M28 44 L42 50 M72 44 L58 50" stroke="#1B1530" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="56" r="5" fill="#1B1530"/>
+  <circle cx="62" cy="56" r="5" fill="#1B1530"/>
+  <path d="M34 72 L39 68 L44 72 L49 68 L54 72 L59 68 L64 72" fill="none" stroke="#1B1530" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
