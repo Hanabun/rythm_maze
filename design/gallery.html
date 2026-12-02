@@ -123,8 +123,8 @@ pre{margin:12px 0 0;padding:14px 16px;background:var(--deep);border:1px solid va
       <div class="row" style="margin-top:8px"><button class="main">게임 시작</button><button>옵션</button><button class="danger">하드 모드</button></div>
     </div>
     <div class="panel">
-      <div class="lbl">체력 볼륨 — <code>.vol</code> + <code>RM.ui.volume(el, 값, 최대)</code></div>
-      <div class="demo" style="margin-top:10px"><span class="vol" id="volDemo"></span>
+      <div class="lbl">체력 하트 — <code>.hearts</code> + <code>RM.ui.hearts(el, 값, 최대)</code></div>
+      <div class="demo" style="margin-top:10px"><span class="hearts" id="hpDemo"></span>
         <button id="volDown" aria-label="체력 1 줄이기">−</button><button id="volUp" aria-label="체력 1 늘리기">+</button></div>
     </div>
     <div class="panel">
@@ -169,7 +169,7 @@ pre{margin:12px 0 0;padding:14px 16px;background:var(--deep);border:1px solid va
   <div class="panel">
     <div class="demo" style="justify-content:space-between">
       <div class="demo"><span class="phase" id="tutPhase">입력</span><div class="dots" id="tutDots"></div><div class="slots" id="tutSlots"></div></div>
-      <div class="vol" id="tutVol"></div>
+      <div class="hearts" id="tutHp"></div>
     </div>
     <div class="scene">
       <canvas class="wide" id="tutCv" width="960" height="420"></canvas>
@@ -306,9 +306,9 @@ document.querySelectorAll('[data-face]').forEach(b => b.onclick = () => {
 
 /* ---------- UI 조각 ---------- */
 let vol = 3;
-RM.ui.volume($('volDemo'), vol);
-$('volDown').onclick = () => RM.ui.volume($('volDemo'), vol = Math.max(0, vol - 1));
-$('volUp').onclick = () => RM.ui.volume($('volDemo'), vol = Math.min(3, vol + 1));
+RM.ui.hearts($('hpDemo'), vol);
+$('volDown').onclick = () => RM.ui.hearts($('hpDemo'), vol = Math.max(0, vol - 1));
+$('volUp').onclick = () => RM.ui.hearts($('hpDemo'), vol = Math.min(3, vol + 1));
 RM.ui.beatDots($('dotsDemo'));
 RM.ui.commandSlots($('slotsDemo'), ['up', 'attack', 'defend'], { ok: [true, true, false], run: 1 });
 [['right', true], ['attack', true], ['defend', false], ['up', true]].forEach(([a, g]) => $('capsDemo').appendChild(RM.ui.keyCap(a, g)));
@@ -395,7 +395,7 @@ const TUTORIAL_SCENE = {
     $('tutPhase').style.color = b < 4 ? 'var(--in)' : 'var(--out)';
     RM.ui.setBeat($('tutDots'), b);
     RM.ui.commandSlots($('tutSlots'), queue, { ok: queue.map(() => true), run: b >= 4 ? step : -1, pop: !!beat.input });
-    RM.ui.volume($('tutVol'), st.bippy.hp);
+    RM.ui.hearts($('tutHp'), st.bippy.hp);
   });
 
   views.push((now, p, bi) => {
