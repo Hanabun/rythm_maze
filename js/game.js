@@ -6,6 +6,7 @@
 (function(){
 const BEAT = 500;
 const GRACE = 130; // 정박 판정 허용 오차(ms)
+const HARD_GRACE = 80; // 하드 모드 허용 오차(ms)
 const DIRS = RM.DIRS;
 const ACTS = ['up','left','down','right','attack','defend'];
 const NAME = RM.icons.NAME;
@@ -86,6 +87,7 @@ let S = null;
 function isWall(x, y){ return !S || y<0 || x<0 || y>=S.H || x>=S.W || S.grid[y][x] === 1; }
 // 튜토리얼 중에는 하드 모드·반전 옵션을 끄고 기본 규칙으로 진행
 const hardOn = () => opts.hard && !(S && S.tut);
+const grace = () => hardOn() ? HARD_GRACE : GRACE;
 const revOn = () => opts.reverse && opts.unlocked && !(S && S.tut);
 
 function makeState(stage, g, W, H, exit){
@@ -477,7 +479,7 @@ addEventListener('keydown', e => {
   if(!$('titleOv').hidden){ if(!e.repeat && $('optOv').hidden) practice(a, performance.now()); return; }
   if(e.repeat || !S || !S.running || S.paused || S.over) return;
   const now = performance.now();
-  const gd = guided(), tol = gd ? S.tut.tol : GRACE;
+  const gd = guided(), tol = gd ? S.tut.tol : grace();
   if(S.phase !== 'input'){
     // 입력 시간 첫 박자 직전에 살짝 일찍 누른 것은 첫 커맨드로 받아 줌
     if((S.step === 3 || S.beat < 0) && S.nextBeat - now <= tol && !S.early){ S.early = {a, t:now}; if(!gd) beep(1760, .04, 'sine', .05); return; }
@@ -544,11 +546,19 @@ function updateGuide(now){
   RM.ui.guide($('tutGuide'), {cells, ring, text, tone});
 }
 
-// k번째 커맨드가 입력 시간 k번째 박자에 맞았는지 (앞뒤 GRACE ms 이내)
+// k번째 커맨드가 입력 시간 k번째 박자에 맞았는지 (앞뒤 grace() ms 이내 — 기본 130, 하드 80)
 function addCmd(a, t){
   if(guided()) return guideCmd(a, t);
   const k = S.queue.length;
-  const ok = Math.abs(t - (S.inputStart + k*BEAT)) <= GRACE;
+  const ok = Math.abs(t - (S.inputStart + k*BEAT)) <= grace();
+  // 하드 모드: 정박(퍼펙트 판정)이 아니면 입력 실패 — 그 칸은 '대기'로 채워져 그 박자엔 아무것도 안 함
+  if(hardOn() && !ok){
+    S.queue.push('wait'); S.qok.push(false);
+    beep(180, .1, 'square', .05);
+    toast('박자가 어긋나 입력 실패!');
+    updateHUD(true);
+    return;
+  }
   S.queue.push(a); S.qok.push(ok);
   beep(ok ? 2093 : 1568, .05, 'sine', .05);
   updateHUD(true);
@@ -656,7 +666,8 @@ const MODE_DESC = {
   hard: ['하드 모드', '적 커맨드가 숨겨지고 패링과 회복을 할 수 없어요.', [
     '적의 커맨드가 보이지 않아요. 바라보는 방향과 움직임으로 다음 수를 예측해야 해요.',
     '적과 서로를 동시에 공격하면 패링 없이 둘 다 맞아요.',
-    '퍼펙트 판정이 없어서 체력을 회복할 수 없어요.']]
+    '허용 오차가 ±0.08초로 더 좁아요. 박자에 정확히 맞추지 못한 커맨드는 실패해서, 그 박자엔 아무것도 안 해요.',
+    '퍼펙트 보상이 없어서 체력을 회복할 수 없어요.']]
 };
 let pick = null;
 function selectMode(m){
